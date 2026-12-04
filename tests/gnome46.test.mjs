@@ -195,6 +195,12 @@ function fixture() {
         GLib: {PRIORITY_DEFAULT: 0, get_monotonic_time: () => 0,
             timeout_add: () => 1, timeout_add_seconds: () => 2, Source: {remove() {}}},
         Main: {},
+        QUICK_SETTINGS_TWEAKS: 'quick-settings-tweaks@qwreey',
+        quickSettingsOwnsDateMenu: info => info?.state === 1 && info.dateMenu === true,
+        ExtensionInfoClient: class {
+            constructor(uuid, changed) { this.uuid = uuid; this.changed = changed; api.dateMenuClient = this; }
+            destroy() { this.destroyed = true; }
+        },
         Gvc: {MixerControlState: {READY: 1}},
         PlayerKind: {BROWSER: 'browser'},
         SmartPauseClient: class {
@@ -214,7 +220,8 @@ function fixture() {
     };
     Object.assign(api, load('transport.js', ['US_PER_SECOND', 'loopIconName', 'nextLoopStatus',
         'playPauseIconName', 'seekOffset', 'setToggleStyle', 'setReactive', 'syncHover', 'verticalScrollDelta', 'volumeIconName'], api));
-    Object.assign(api, load('panelActions.js', ['CLICK_ACTIONS', 'activatePanelAction'], api));
+    Object.assign(api, load('panelActions.js', ['activatePanelAction'], api));
+    Object.assign(api, load('panelActionOptions.js', ['CLICK_ACTIONS'], api));
     Object.assign(api, load('compat.js', ['boxOrientation'], api));
     Object.assign(api, load('lyricsPanel.js', ['LyricsPanel', 'lyricsIcon'], api));
     Object.assign(api, load('equalizer.js', ['Equalizer'], api));
@@ -862,6 +869,28 @@ test('Smart Pause owns automatic playback while enabled; preferences retain the 
     watcher.destroy();
     watcher.destroy();
     assert.equal(extensions.listeners.size, 0);
+});
+
+test('date menu ownership hides the preferences group and preserves native-media settings', () => {
+    const f = fixture();
+    const prefs = new f.MediaControlsPreferences();
+    let close;
+    prefs.fillPreferencesWindow({set_default_size() {}, add() {}, connect(_name, cb) { close = cb; }});
+    const group = prefs._shellControlsGroup;
+    const client = f.api.dateMenuClient;
+    const key = 'hide-shell-media-controls';
+    f.settings.set_boolean(key, true);
+    assert.equal(client.uuid, f.api.QUICK_SETTINGS_TWEAKS);
+    client.changed({state: 1, dateMenu: false});
+    assert.equal(group.visible, true);
+    client.changed({state: 1, dateMenu: true});
+    assert.equal(group.visible, false);
+    assert.equal(f.settings.get_boolean(key), true);
+    client.changed(null);
+    assert.equal(group.visible, true);
+    assert.equal(f.settings.get_boolean(key), true);
+    close();
+    assert.equal(client.destroyed, true);
 });
 
 test('browser volume follows and releases only the matching audio streams', () => {
