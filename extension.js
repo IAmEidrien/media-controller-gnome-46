@@ -23,6 +23,7 @@ import {ScrollingLabel} from './scrollingLabel.js';
 import {ShellMediaControls} from './shellMediaControls.js';
 import {SoundOutputs} from './soundOutputs.js';
 import {smartPauseEnabled, SmartPauseWatcher} from './smartPause.js';
+import {QUICK_SETTINGS_TWEAKS, quickSettingsOwnsDateMenu} from './dateMenuOwnership.js';
 import {UpdateNotice} from './updateNotice.js';
 import {loopIconName, nextLoopStatus, playPauseIconName, seekOffset,
     setReactive, setToggleStyle, verticalScrollDelta} from './transport.js';
@@ -581,6 +582,10 @@ export default class MediaControlsExtension extends Extension {
         /* disable() hands GNOME its own media controls back. */
         this._shellMedia = new ShellMediaControls(
             Main.panel.statusArea.dateMenu?._messageList ?? null);
+        this._dateMenuSignal = Main.extensionManager.connect('extension-state-changed', (_manager, {uuid}) => {
+            if (uuid === QUICK_SETTINGS_TWEAKS)
+                this._applyShellMedia();
+        });
         this._applyShellMedia();
 
         this._settings.connectObject(
@@ -608,7 +613,8 @@ export default class MediaControlsExtension extends Extension {
 
     _applyShellMedia() {
         this._shellMedia.setHidden(
-            this._settings.get_boolean('hide-shell-media-controls'));
+            this._settings.get_boolean('hide-shell-media-controls') &&
+            !quickSettingsOwnsDateMenu(Main.extensionManager.lookup(QUICK_SETTINGS_TWEAKS)));
     }
 
     _panelBoxes() {
@@ -653,6 +659,8 @@ export default class MediaControlsExtension extends Extension {
         this._smartPauseWatcher?.destroy();
         this._smartPauseWatcher = null;
 
+        Main.extensionManager.disconnect(this._dateMenuSignal);
+        this._dateMenuSignal = 0;
         this._shellMedia?.destroy();
         this._shellMedia = null;
 
