@@ -47,3 +47,17 @@ candidate validation uses a read-only token with checkout credentials disabled.
 Validation includes static/schema checks, available regressions and packaging.
 It is not a native GNOME desktop test. Use the seven-day period for actual desktop
 testing; apply the pause label whenever behavior needs more investigation.
+
+## Date menu integration
+
+When Quick Settings Tweaks is active and its installed schema provides date menu
+layout controls, the fork relinquishes native media visibility. This also hides
+the corresponding preferences group across processes via the Shell Extensions
+D-Bus interface. The stored media preference is used again when Quick Settings
+Tweaks is disabled. The handoff changes no peer settings.
+
+The Notification Drawer repository's native date menu probe can install this
+checkout alongside an unpacked Quick Settings Tweaks release via
+`tests/native/run.py --version 46 --media /path/to/media-controller --qst /path/to/quick-settings-tweaks`.
+The probe exercises native media visibility and both extension activation
+orders using a session MPRIS test player.
