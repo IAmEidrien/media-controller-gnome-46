@@ -12,6 +12,8 @@ import {ExtensionPreferences, gettext as _} from
 import {artCacheDir} from './paths.js';
 import {CLICK_ACTIONS} from './panelActions.js';
 import {SmartPauseClient} from './smartPause.js';
+import {ExtensionInfoClient} from './extensionInfo.js';
+import {QUICK_SETTINGS_TWEAKS, quickSettingsOwnsDateMenu} from './dateMenuOwnership.js';
 
 /* Batches keep a large cache from blocking the main loop. */
 const ENUMERATE_BATCH = 64;
@@ -70,8 +72,12 @@ export default class MediaControlsPreferences extends ExtensionPreferences {
             this._smartPauseBlocked = blocked;
             this._syncExclusiveRow();
         });
+        const dateMenuClient = new ExtensionInfoClient(QUICK_SETTINGS_TWEAKS, info => {
+            this._shellControlsGroup.visible = !quickSettingsOwnsDateMenu(info);
+        });
         window.connect('close-request', () => {
             client.destroy();
+            dateMenuClient.destroy();
             settings.disconnect(this._exclusiveSettingsSignal);
             return false;
         });
@@ -218,6 +224,7 @@ export default class MediaControlsPreferences extends ExtensionPreferences {
         shellControls.add(this._switchRow(settings, 'hide-shell-media-controls',
             _('Hide GNOME media controls'),
             _('Remove the player GNOME shows in the notification list under the clock, which repeats this indicator and its card. It comes back when this is off or the extension is disabled.')));
+        this._shellControlsGroup = shellControls;
         page.add(shellControls);
 
 

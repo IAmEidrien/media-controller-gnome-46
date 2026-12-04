@@ -29,7 +29,8 @@ test('preferences follow live Shell state, reject stale replies and clean up', (
         bus_unwatch_name() { unwatched = true; },
     };
     const GLib = {Variant: class {}, VariantType: class {}};
-    const source = readFileSync(new URL('../smartPause.js', import.meta.url), 'utf8')
+    const source = ['extensionInfo.js', 'smartPause.js']
+        .map(path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')).join('\n')
         .replace(/^import .*;\n/gm, '').replace(/export /g, '');
     const {SmartPauseClient} = vm.runInNewContext(`(() => {${source};return {SmartPauseClient};})()`, {Gio, GLib});
     const client = new SmartPauseClient(v => states.push(v));
