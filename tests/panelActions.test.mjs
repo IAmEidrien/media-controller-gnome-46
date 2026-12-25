@@ -11,8 +11,8 @@ function load(file, names, api = {}) {
     return vm.runInNewContext(`(() => { ${source}; return {${names.join(',')}}; })()`, api);
 }
 const transport = load('transport.js', ['nextLoopStatus']);
-const {CLICK_ACTIONS, activatePanelAction} = load('panelActions.js',
-    ['CLICK_ACTIONS', 'activatePanelAction'], transport);
+const {CLICK_ACTIONS} = load('panelActionOptions.js', ['CLICK_ACTIONS']);
+const {activatePanelAction} = load('panelActions.js', ['activatePanelAction'], transport);
 
 function fixture() {
     const calls = [];
