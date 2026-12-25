@@ -43,9 +43,10 @@ testing from syntax checks or mocked constructors.
 - Prefer symbolic icons through Shell's icon-theme lookup, preserving the
   original GIcon as fallback. Keep this preference panel-only, immediately
   below Player icon, and disable its row while Player icon is off.
-- Gitpulsar Pull updates the installed checkout. Use ordinary fast-forward
-  commits on shared main; never force-push. Installation/uninstallation helpers
-  must not remove a Git-managed extension checkout.
+- Gitpulsar Pull updates the installed checkout. Develop on persistent `testing`;
+  `main` is the release branch. Follow `TESTING-WORKFLOW.md` for promotion.
+  Preserve ordinary fast-forward pulls; never force-push. Installation/uninstallation
+  helpers must not remove a Git-managed extension checkout.
 - The optional tools/update_helper.py installs only systemd user units. It must
   never pull Git, force a logout, overwrite a valid schema on compilation failure,
   or block new schema compilations while a notification waits for a response.
